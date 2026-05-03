@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal — Monthly SEO Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=EB+Garamond:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ============================
+     CONTROL PANEL (not screenshotted)
+     ============================ */
+  body {
+    background: #0b0c0e;
+    min-height: 100vh;
+    color: #e8e6e1;
+    font-family: 'Fraunces', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .control-panel {
+    background: #16191d;
+    border-bottom: 1px solid #2a2f37;
+    padding: 20px 32px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .control-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .control-brand {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .control-brand .dot { color: #d4a056; font-style: normal; }
+
+  .control-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    background: #d4a056;
+    color: #0b0c0e;
+    border: none;
+    padding: 10px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background: #b88746; }
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: #a4a298;
+    border: 1px solid #2a2f37;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ghost:hover { border-color: #d4a056; color: #d4a056; }
+  }
+
+  .site-selector {
+    background: #0b0c0e;
+    border: 1px solid #2a2f37;
+    color: #e8e6e1;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* Settings & site editor panels */
+  .editor-panel {
+    background: #111316;
+    border-bottom: 1px solid #2a2f37;
+    padding: 0 32px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+  .editor-panel.open {
+    max-height: 1200px;
+    padding: 28px 32px;
+  }
+
+  .editor-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .editor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .editor-section {
+    background: #0b0c0e;
+    border: 1px solid #2a2f37;
+    padding: 20px;
+  }
+
+  .editor-section h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #6b6a64;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .field { margin-bottom: 12px; }
+
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #6b6a64;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"], input[type="url"], input[type="password"], textarea {
+    width: 100%;
+    background: #16191d;
+    border: 1px solid #2a2f37;
+    color: #e8e6e1;
+    padding: 9px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: #d4a056; }
+
+  textarea { min-height: 70px; resize: vertical; line-height: 1.5; }
+
+  .swatch-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 36px;
+    height: 36px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .swatch.selected { border-color: #d4a056; }
+  .swatch::after {
+    content: attr(data-name);
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #6b6a64;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .editor-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .danger {
+    color: #c84b4b;
+    background: transparent;
+    border: 1px solid #c84b4b40;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .danger:hover { background: #c84b4b20; }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: #6b6a64;
+  }
+  .empty-state h3 {
+    font-size: 28px;
+    font-style: italic;
+    color: #a4a298;
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+  .empty-state p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 24px;
+  }
+
+  /* ============================
+     REPORT (this is what gets screenshotted)
+     ============================ */
+
+  /* Brand themes - these are the ONLY classes the report cares about */
+  .report-page {
+    /* Default theme: SSK navy/gold */
+    --r-bg: #0a1628;
+    --r-bg-alt: #0d1e33;
+    --r-bg-dark: #050d18;
+    --r-line: #152d50;
+    --r-line-soft: #1a3559;
+    --r-ink: #f4f1ea;
+    --r-ink-dim: #b8b3a5;
+    --r-ink-mute: #7a7466;
+    --r-accent: #e2c896;
+    --r-accent-2: #c9a96e;
+    --r-good: #7fb069;
+    --r-warn: #e8a87c;
+    --r-bad: #c84b4b;
+    --r-display: 'Cormorant Garamond', serif;
+    --r-body: 'EB Garamond', serif;
+    --r-mono: 'JetBrains Mono', monospace;
+  }
+
+  .report-page.theme-nixon {
+    --r-bg: #1e2229;
+    --r-bg-alt: #252a32;
+    --r-bg-dark: #15181d;
+    --r-line: #2d3340;
+    --r-line-soft: #3a4150;
+    --r-ink: #e8eaed;
+    --r-ink-dim: #a0a8b3;
+    --r-ink-mute: #6b7383;
+    --r-accent: #5ea3e8;
+    --r-accent-2: #2d7dd2;
+    --r-display: 'Barlow Condensed', sans-serif;
+    --r-body: 'Barlow', sans-serif;
+  }
+
+  .report-page.theme-zeiderman {
+    --r-bg: #1a1f2e;
+    --r-bg-alt: #232938;
+    --r-bg-dark: #131725;
+    --r-line: #2a3142;
+    --r-line-soft: #353d51;
+    --r-ink: #ecebe6;
+    --r-ink-dim: #a8a89e;
+    --r-ink-mute: #6b6b62;
+    --r-accent: #c9a86a;
+    --r-accent-2: #a98a4f;
+    --r-display: 'Fraunces', serif;
+    --r-body: 'Fraunces', serif;
+  }
+
+  .report-page.theme-azalea {
+    --r-bg: #111110;
+    --r-bg-alt: #1a1a18;
+    --r-bg-dark: #0a0a09;
+    --r-line: #2a2a25;
+    --r-line-soft: #353530;
+    --r-ink: #f0ede4;
+    --r-ink-dim: #b0aba0;
+    --r-ink-mute: #6e695e;
+    --r-accent: #e63e71;
+    --r-accent-2: #c2305e;
+    --r-display: 'Fraunces', serif;
+    --r-body: 'Fraunces', serif;
+  }
+
+  .report-stage {
+    padding: 40px 20px 80px;
+    background: #0b0c0e;
+    min-height: 100vh;
+  }
+
+  .report-page {
+    max-width: 920px;
+    margin: 0 auto;
+    background: var(--r-bg);
+    color: var(--r-ink);
+    font-family: var(--r-body);
+    font-size: 16px;
+    line-height: 1.6;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  }
+
+  /* === Header === */
+  .report-header {
+    padding: 56px 64px 40px;
+    background: var(--r-bg-dark);
+    border-bottom: 1px solid var(--r-line);
+    position: relative;
+  }
+
+  .report-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--r-accent);
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+
+  .agency-mark {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--r-ink-mute);
+  }
+
+  .report-date {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--r-ink-mute);
+    text-align: right;
+  }
+
+  .report-title {
+    font-family: var(--r-display);
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--r-ink);
+    margin-bottom: 8px;
+  }
+
+  .report-title em {
+    color: var(--r-accent);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .report-domain {
+    font-family: var(--r-mono);
+    font-size: 13px;
+    color: var(--r-ink-dim);
+    letter-spacing: 0.04em;
+  }
+
+  /* === Eyebrow pattern === */
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--r-accent);
+    margin-bottom: 20px;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--r-accent);
+    opacity: 0.4;
+  }
+  .eyebrow.left::before { display: none; }
+  .eyebrow.left { justify-content: flex-start; }
+  .eyebrow.left::after { max-width: 80px; }
+
+  /* === Sections === */
+  .report-section {
+    padding: 56px 64px;
+    border-bottom: 1px solid var(--r-line);
+  }
+  .report-section:nth-child(odd of .report-section) { background: var(--r-bg); }
+  .report-section:nth-child(even of .report-section) { background: var(--r-bg-alt); }
+
+  .section-title {
+    font-family: var(--r-display);
+    font-size: 36px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .section-title em {
+    color: var(--r-accent);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .section-intro {
+    color: var(--r-ink-dim);
+    font-size: 17px;
+    line-height: 1.65;
+    margin-bottom: 36px;
+    max-width: 640px;
+  }
+
+  /* === Score grid === */
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--r-line);
+    border: 1px solid var(--r-line);
+  }
+
+  .score-cell {
+    background: var(--r-bg-dark);
+    padding: 32px 24px;
+    text-align: center;
+  }
+
+  .score-num {
+    font-family: var(--r-display);
+    font-size: 64px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .score-num.good { color: var(--r-good); }
+  .score-num.warn { color: var(--r-warn); }
+  .score-num.bad { color: var(--r-bad); }
+  .score-num.neutral { color: var(--r-accent); }
+
+  .score-label {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--r-ink-mute);
+  }
+
+  /* === Vitals === */
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .vital {
+    background: var(--r-bg-dark);
+    border: 1px solid var(--r-line);
+    border-left: 3px solid var(--r-ink-mute);
+    padding: 22px;
+  }
+  .vital.good { border-left-color: var(--r-good); }
+  .vital.warn { border-left-color: var(--r-warn); }
+  .vital.bad { border-left-color: var(--r-bad); }
+
+  .vital-name {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--r-ink-mute);
+    margin-bottom: 10px;
+  }
+
+  .vital-val {
+    font-family: var(--r-display);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--r-ink);
+    margin-bottom: 6px;
+  }
+
+  .vital-status {
+    font-family: var(--r-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .vital.good .vital-status { color: var(--r-good); }
+  .vital.warn .vital-status { color: var(--r-warn); }
+  .vital.bad .vital-status { color: var(--r-bad); }
+
+  /* === Keyword table === */
+  .kw-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+
+  .kw-table th {
+    text-align: left;
+    padding: 14px 18px;
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--r-ink-mute);
+    border-bottom: 1px solid var(--r-line);
+    font-weight: 500;
+    background: var(--r-bg-dark);
+  }
+
+  .kw-table td {
+    padding: 18px;
+    font-family: var(--r-body);
+    font-size: 16px;
+    border-bottom: 1px solid var(--r-line-soft);
+    color: var(--r-ink-dim);
+  }
+
+  .kw-table td.kw-name {
+    color: var(--r-ink);
+    font-style: italic;
+  }
+
+  .rank-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    font-family: var(--r-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .rank-badge.top { background: rgba(127, 176, 105, 0.15); color: var(--r-good); }
+  .rank-badge.mid { background: rgba(232, 168, 124, 0.15); color: var(--r-warn); }
+  .rank-badge.low { background: rgba(200, 75, 75, 0.12); color: var(--r-bad); }
+  .rank-badge.none { background: rgba(255,255,255,0.04); color: var(--r-ink-mute); }
+
+  /* === AI visibility === */
+  .ai-block {
+    background: var(--r-bg-dark);
+    border-left: 3px solid var(--r-accent);
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+
+  .ai-prompt-line {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--r-ink-mute);
+    margin-bottom: 10px;
+  }
+
+  .ai-prompt {
+    font-family: var(--r-display);
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--r-ink);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  .ai-answer {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--r-ink-dim);
+    margin-bottom: 16px;
+    padding-left: 16px;
+    border-left: 1px solid var(--r-line);
+  }
+
+  .ai-verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+  }
+  .ai-verdict.yes { background: rgba(127, 176, 105, 0.12); color: var(--r-good); }
+  .ai-verdict.no { background: rgba(200, 75, 75, 0.1); color: var(--r-bad); }
+
+  /* === Summary callout === */
+  .summary-callout {
+    background: var(--r-bg-dark);
+    border: 1px solid var(--r-line);
+    padding: 36px 40px;
+    margin: 32px 0;
+    position: relative;
+  }
+  .summary-callout::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--r-accent);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .summary-stat .summary-num {
+    font-family: var(--r-display);
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--r-accent);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .summary-stat .summary-lbl {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--r-ink-mute);
+  }
+
+  /* === Footer === */
+  .report-footer {
+    padding: 40px 64px 56px;
+    background: var(--r-bg-dark);
+    text-align: center;
+    border-top: 1px solid var(--r-line);
+  }
+
+  .footer-mark {
+    font-family: var(--r-display);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--r-accent);
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .footer-meta {
+    font-family: var(--r-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--r-ink-mute);
+  }
+
+  /* === Empty section state === */
+  .section-empty {
+    padding: 32px;
+    text-align: center;
+    background: var(--r-bg-dark);
+    border: 1px dashed var(--r-line);
+    color: var(--r-ink-mute);
+    font-style: italic;
+    font-size: 15px;
+  }
+
+  /* Loading overlay */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11,12,14,0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .loading-overlay.visible { display: flex; }
+  .loading-overlay .l-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #d4a056;
+  }
+  .loading-overlay .l-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #6b6a64;
+  }
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #2a2f37;
+    border-top-color: #d4a056;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #16191d;
+    border-left: 2px solid #d4a056;
+    padding: 14px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    z-index: 200;
+    color: #e8e6e1;
+  }
+
+  @media (max-width: 768px) {
+    .report-header, .report-section, .report-footer { padding-left: 28px; padding-right: 28px; }
+    .report-title { font-size: 38px; }
+    .section-title { font-size: 28px; }
+    .score-grid { grid-template-columns: repeat(2, 1fr); }
+    .vitals-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; gap: 20px; }
+    .editor-grid { grid-template-columns: 1fr; }
+    .control-actions { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Control panel: this WILL NOT be screenshotted -->
+<div class="control-panel" id="controlPanel">
+  <div class="control-inner">
+    <div class="control-brand"><em>Signal</em><span class="dot">.</span></div>
+    <div class="control-actions">
+      <select class="site-selector" id="siteSelect" onchange="switchSite(this.value)"></select>
+      <button class="btn btn-ghost" onclick="toggleEditor('siteEditor')">Edit Site</button>
+      <button class="btn btn-ghost" onclick="toggleEditor('settingsEditor')">Settings</button>
+      <button class="btn btn-ghost" id="runAllBtn" onclick="runAll()">Refresh Data</button>
+      <button class="btn" onclick="exportPng()">Export PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Site editor -->
+<div class="editor-panel" id="siteEditor">
+  <div class="editor-inner">
+    <div class="editor-grid">
+      <div class="editor-section">
+        <h4>Site details</h4>
+        <div class="field">
+          <label>Display name</label>
+          <input type="text" id="ed_name" placeholder="SSK Longevity">
+        </div>
+        <div class="field">
+          <label>Domain (no https)</label>
+          <input type="text" id="ed_domain" placeholder="ssklongevity.com">
+        </div>
+        <div class="field">
+          <label>Brand search terms (comma separated)</label>
+          <input type="text" id="ed_brand" placeholder="SSK Longevity, Dr. Sean Kelishadi">
+        </div>
+        <div class="field">
+          <label>Theme</label>
+          <div class="swatch-row" id="ed_theme">
+            <div class="swatch" data-theme="" data-name="SSK" style="background: linear-gradient(135deg, #0a1628 50%, #e2c896 50%);"></div>
+            <div class="swatch" data-theme="theme-nixon" data-name="Nixon" style="background: linear-gradient(135deg, #1e2229 50%, #5ea3e8 50%);"></div>
+            <div class="swatch" data-theme="theme-zeiderman" data-name="Zeiderman" style="background: linear-gradient(135deg, #1a1f2e 50%, #c9a86a 50%);"></div>
+            <div class="swatch" data-theme="theme-azalea" data-name="Azalea" style="background: linear-gradient(135deg, #111110 50%, #e63e71 50%);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-section">
+        <h4>Tracked keywords</h4>
+        <div class="field">
+          <label>One per line</label>
+          <textarea id="ed_keywords" placeholder="newport beach trt&#10;longevity clinic orange county"></textarea>
+        </div>
+        <h4 style="margin-top: 16px;">AI visibility prompts</h4>
+        <div class="field">
+          <label>What might patients ask AI? One per line.</label>
+          <textarea id="ed_prompts" placeholder="best longevity clinic in newport beach&#10;where to get TRT in orange county"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-actions">
+      <button class="btn danger" onclick="deleteCurrentSite()">Delete site</button>
+      <button class="btn btn-ghost" onclick="toggleEditor('siteEditor')">Cancel</button>
+      <button class="btn" onclick="saveCurrentSite()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings editor -->
+<div class="editor-panel" id="settingsEditor">
+  <div class="editor-inner">
+    <div class="editor-section" style="max-width: 640px; margin: 0 auto;">
+      <h4>Global settings</h4>
+      <div class="field">
+        <label>Agency name (top of every report)</label>
+        <input type="text" id="set_agency" placeholder="Azalea Digital">
+      </div>
+      <div class="field">
+        <label>SerpAPI key (for keyword ranks · 100 free/month at serpapi.com)</label>
+        <input type="password" id="set_serp" placeholder="Optional but recommended">
+      </div>
+      <div class="field">
+        <label>SERP location</label>
+        <input type="text" id="set_loc" placeholder="Newport Beach, California, United States">
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-ghost" onclick="toggleEditor('settingsEditor')">Cancel</button>
+        <button class="btn" onclick="saveSettings()">Save settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Report stage -->
+<div class="report-stage" id="reportStage">
+  <!-- Report renders here -->
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="l-text" id="loadingText">Working</div>
+  <div class="l-sub" id="loadingSub">This can take 30–60 seconds</div>
+</div>
+
+<script>
+  // ===== State =====
+  let sites = [];
+  let activeSiteId = null;
+  let settings = { agency: 'Azalea Digital Marketing', serpKey: '', serpLocation: 'United States' };
+  let editingTheme = '';
+
+  // ===== Storage =====
+  async function load() {
+    try { const s = await window.storage.get('sig_sites'); sites = s ? JSON.parse(s.value) : []; } catch(e) { sites = []; }
+    try { const s = await window.storage.get('sig_settings'); if (s) settings = { ...settings, ...JSON.parse(s.value) }; } catch(e) {}
+    try { const s = await window.storage.get('sig_active'); if (s) activeSiteId = s.value; } catch(e) {}
+    if (!activeSiteId && sites.length) activeSiteId = sites[0].id;
+  }
+  async function persistSites() { try { await window.storage.set('sig_sites', JSON.stringify(sites)); } catch(e) {} }
+  async function persistSettings() { try { await window.storage.set('sig_settings', JSON.stringify(settings)); } catch(e) {} }
+  async function persistActive() { try { await window.storage.set('sig_active', activeSiteId || ''); } catch(e) {} }
+
+  function currentSite() { return sites.find(s => s.id === activeSiteId) || null; }
+
+  // ===== UI helpers =====
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+
+  function showLoading(text, sub) {
+    document.getElementById('loadingText').textContent = text;
+    document.getElementById('loadingSub').textContent = sub || '';
+    document.getElementById('loadingOverlay').classList.add('visible');
+  }
+  function hideLoading() { document.getElementById('loadingOverlay').classList.remove('visible'); }
+
+  function toggleEditor(id) {
+    const others = ['siteEditor', 'settingsEditor'].filter(x => x !== id);
+    others.forEach(o => document.getElementById(o).classList.remove('open'));
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+    if (el.classList.contains('open')) {
+      if (id === 'siteEditor') populateSiteEditor();
+      if (id === 'settingsEditor') populateSettingsEditor();
+    }
+  }
+
+  function populateSiteEditor() {
+    const site = currentSite();
+    document.getElementById('ed_name').value = site?.name || '';
+    document.getElementById('ed_domain').value = site?.domain || '';
+    document.getElementById('ed_brand').value = (site?.brandTerms || []).join(', ');
+    document.getElementById('ed_keywords').value = (site?.keywords || []).join('\n');
+    document.getElementById('ed_prompts').value = (site?.aiPrompts || []).join('\n');
+    editingTheme = site?.theme || '';
+    document.querySelectorAll('#ed_theme .swatch').forEach(sw => {
+      sw.classList.toggle('selected', sw.dataset.theme === editingTheme);
+    });
+  }
+
+  function populateSettingsEditor() {
+    document.getElementById('set_agency').value = settings.agency || '';
+    document.getElementById('set_serp').value = settings.serpKey || '';
+    document.getElementById('set_loc').value = settings.serpLocation || '';
+  }
+
+  document.querySelectorAll('#ed_theme .swatch').forEach(sw => {
+    sw.onclick = () => {
+      editingTheme = sw.dataset.theme;
+      document.querySelectorAll('#ed_theme .swatch').forEach(s => s.classList.toggle('selected', s === sw));
+    };
+  });
+
+  async function saveCurrentSite() {
+    const name = document.getElementById('ed_name').value.trim();
+    const domain = document.getElementById('ed_domain').value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (!name || !domain) return alert('Name and domain required');
+
+    const brand = document.getElementById('ed_brand').value.split(',').map(s => s.trim()).filter(Boolean);
+    const keywords = document.getElementById('ed_keywords').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const prompts = document.getElementById('ed_prompts').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+    let site = currentSite();
+    if (!site) {
+      site = {
+        id: 'site_' + Date.now(),
+        lastSpeed: null, lastRanks: null, lastRanksAt: null, lastAi: null, lastAiAt: null
+      };
+      sites.push(site);
+      activeSiteId = site.id;
+    }
+    site.name = name;
+    site.domain = domain;
+    site.brandTerms = brand.length ? brand : [name];
+    site.keywords = keywords;
+    site.aiPrompts = prompts;
+    site.theme = editingTheme;
+
+    await persistSites();
+    await persistActive();
+    toggleEditor('siteEditor');
+    renderAll();
+    toast('Saved');
+  }
+
+  async function deleteCurrentSite() {
+    if (!confirm('Delete this site and all its data?')) return;
+    sites = sites.filter(s => s.id !== activeSiteId);
+    activeSiteId = sites[0]?.id || null;
+    await persistSites();
+    await persistActive();
+    toggleEditor('siteEditor');
+    renderAll();
+  }
+
+  async function saveSettings() {
+    settings.agency = document.getElementById('set_agency').value.trim() || 'Azalea Digital';
+    settings.serpKey = document.getElementById('set_serp').value.trim();
+    settings.serpLocation = document.getElementById('set_loc').value.trim() || 'United States';
+    await persistSettings();
+    toggleEditor('settingsEditor');
+    renderAll();
+    toast('Settings saved');
+  }
+
+  function switchSite(id) {
+    activeSiteId = id;
+    if (id === '__new__') {
+      sites.push({
+        id: 'site_' + Date.now(),
+        name: 'New Client',
+        domain: 'example.com',
+        brandTerms: ['New Client'],
+        keywords: [], aiPrompts: [],
+        theme: '',
+        lastSpeed: null, lastRanks: null, lastRanksAt: null, lastAi: null, lastAiAt: null
+      });
+      activeSiteId = sites[sites.length - 1].id;
+      persistSites();
+      persistActive();
+      renderAll();
+      toggleEditor('siteEditor');
+      return;
+    }
+    persistActive();
+    renderAll();
+  }
+
+  function renderSiteSelector() {
+    const sel = document.getElementById('siteSelect');
+    sel.innerHTML = '';
+    sites.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.name;
+      if (s.id === activeSiteId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    const newOpt = document.createElement('option');
+    newOpt.value = '__new__';
+    newOpt.textContent = '+ Add new site';
+    sel.appendChild(newOpt);
+  }
+
+  // ===== Rendering the report =====
+  function renderReport() {
+    const stage = document.getElementById('reportStage');
+    const site = currentSite();
+
+    if (!site) {
+      stage.innerHTML = `
+        <div class="empty-state">
+          <h3>No site yet</h3>
+          <p>Add your first client to generate a report</p>
+          <button class="btn" onclick="switchSite('__new__')">+ Add a site</button>
+        </div>`;
+      return;
+    }
+
+    const themeClass = site.theme || '';
+    const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    stage.innerHTML = `
+      <div class="report-page ${themeClass}" id="reportPage">
+
+        <!-- Header -->
+        <div class="report-header">
+          <div class="header-row">
+            <div class="agency-mark">${escapeHtml(settings.agency)}</div>
+            <div class="report-date">Performance Report · ${monthYear}</div>
+          </div>
+          <h1 class="report-title">${escapeHtml(site.name)}</h1>
+          <div class="report-domain">${escapeHtml(site.domain)}</div>
+        </div>
+
+        <!-- Executive Summary -->
+        ${renderSummary(site)}
+
+        <!-- Speed -->
+        ${renderSpeedSection(site)}
+
+        <!-- Keywords -->
+        ${renderKeywordSection(site)}
+
+        <!-- AI Visibility -->
+        ${renderAiSection(site)}
+
+        <!-- Footer -->
+        <div class="report-footer">
+          <div class="footer-mark">${escapeHtml(settings.agency)}</div>
+          <div class="footer-meta">${escapeHtml(site.domain)} · Generated ${new Date().toLocaleDateString()}</div>
+        </div>
+
+      </div>`;
+  }
+
+  function renderSummary(site) {
+    const speed = site.lastSpeed?.performance ?? null;
+    const ranks = site.lastRanks || [];
+    const top10 = ranks.filter(r => r.rank && r.rank <= 10).length;
+    const ai = site.lastAi || [];
+    const aiHits = ai.filter(r => r.mentioned).length;
+
+    return `
+      <div class="report-section">
+        <div class="eyebrow left">Executive Summary</div>
+        <h2 class="section-title">This <em>month</em> at a glance</h2>
+        <p class="section-intro">A snapshot of how ${escapeHtml(site.name)} is performing across speed, search rankings, and AI search visibility.</p>
+
+        <div class="summary-callout">
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <div class="summary-num">${speed !== null ? speed : '—'}</div>
+              <div class="summary-lbl">Performance Score</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-num">${ranks.length ? top10 + '/' + ranks.length : '—'}</div>
+              <div class="summary-lbl">Top 10 Rankings</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-num">${ai.length ? aiHits + '/' + ai.length : '—'}</div>
+              <div class="summary-lbl">AI Search Mentions</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderSpeedSection(site) {
+    const s = site.lastSpeed;
+    const cls = (n) => n === null || n === undefined ? 'neutral' : n >= 90 ? 'good' : n >= 50 ? 'warn' : 'bad';
+    const num = (n) => n === null || n === undefined ? '—' : n;
+    const vitalCls = (st) => st === 'FAST' ? 'good' : st === 'AVERAGE' ? 'warn' : st === 'SLOW' ? 'bad' : '';
+    const vitalStatus = (st) => st === 'FAST' ? 'Good' : st === 'AVERAGE' ? 'Needs Improvement' : st === 'SLOW' ? 'Poor' : '—';
+
+    let body;
+    if (!s) {
+      body = `<div class="section-empty">No audit yet — click "Refresh Data" to test ${escapeHtml(site.domain)}</div>`;
+    } else {
+      body = `
+        <div class="score-grid">
+          <div class="score-cell"><div class="score-num ${cls(s.performance)}">${num(s.performance)}</div><div class="score-label">Performance</div></div>
+          <div class="score-cell"><div class="score-num ${cls(s.accessibility)}">${num(s.accessibility)}</div><div class="score-label">Accessibility</div></div>
+          <div class="score-cell"><div class="score-num ${cls(s.bestPractices)}">${num(s.bestPractices)}</div><div class="score-label">Best Practices</div></div>
+          <div class="score-cell"><div class="score-num ${cls(s.seo)}">${num(s.seo)}</div><div class="score-label">SEO</div></div>
+        </div>
+
+        <div class="vitals-grid">
+          <div class="vital ${vitalCls(s.lcpStatus)}">
+            <div class="vital-name">Largest Contentful Paint</div>
+            <div class="vital-val">${s.lcp || '—'}</div>
+            <div class="vital-status">${vitalStatus(s.lcpStatus)}</div>
+          </div>
+          <div class="vital ${vitalCls(s.clsStatus)}">
+            <div class="vital-name">Cumulative Layout Shift</div>
+            <div class="vital-val">${s.cls || '—'}</div>
+            <div class="vital-status">${vitalStatus(s.clsStatus)}</div>
+          </div>
+          <div class="vital ${vitalCls(s.inpStatus)}">
+            <div class="vital-name">Interaction to Next Paint</div>
+            <div class="vital-val">${s.inp || '—'}</div>
+            <div class="vital-status">${vitalStatus(s.inpStatus)}</div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="report-section">
+        <div class="eyebrow left">01 — Site Performance</div>
+        <h2 class="section-title">Speed & <em>Core Web Vitals</em></h2>
+        <p class="section-intro">Google's Core Web Vitals directly influence search rankings. These scores reflect how patients experience the site on mobile devices.</p>
+        ${body}
+      </div>`;
+  }
+
+  function renderKeywordSection(site) {
+    const ranks = site.lastRanks || [];
+    const rankCls = (r) => !r ? 'none' : r <= 3 ? 'top' : r <= 10 ? 'mid' : 'low';
+    const rankLabel = (r) => !r ? 'Not in top 100' : '#' + r;
+
+    let body;
+    if (!ranks.length) {
+      body = `<div class="section-empty">No rank data yet — add keywords in Edit Site, then add a SerpAPI key in Settings, then click Refresh Data</div>`;
+    } else {
+      body = `
+        <table class="kw-table">
+          <thead>
+            <tr><th style="width: 50%;">Keyword</th><th>Position</th><th>Ranking URL</th></tr>
+          </thead>
+          <tbody>
+            ${ranks.map(r => `
+              <tr>
+                <td class="kw-name">${escapeHtml(r.keyword)}</td>
+                <td><span class="rank-badge ${rankCls(r.rank)}">${rankLabel(r.rank)}</span></td>
+                <td style="font-family: var(--r-mono); font-size: 12px; color: var(--r-ink-mute);">${r.url ? escapeHtml(truncate(r.url.replace(/^https?:\/\//, ''), 50)) : '—'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    return `
+      <div class="report-section">
+        <div class="eyebrow left">02 — Search Rankings</div>
+        <h2 class="section-title">Where you rank in <em>Google</em></h2>
+        <p class="section-intro">Live position checks for the keywords most relevant to ${escapeHtml(site.name)}. Top 3 captures roughly 60% of clicks; top 10 captures around 90%.</p>
+        ${body}
+      </div>`;
+  }
+
+  function renderAiSection(site) {
+    const ai = site.lastAi || [];
+
+    let body;
+    if (!ai.length) {
+      body = `<div class="section-empty">No AI visibility checks yet — add prompts in Edit Site, then click Refresh Data</div>`;
+    } else {
+      body = ai.map(r => `
+        <div class="ai-block">
+          <div class="ai-prompt-line">When asked:</div>
+          <div class="ai-prompt">"${escapeHtml(r.prompt)}"</div>
+          <div class="ai-answer">${escapeHtml(truncate(r.answer, 480))}</div>
+          <div class="ai-verdict ${r.mentioned ? 'yes' : 'no'}">${r.mentioned ? '✓ ' + escapeHtml(site.name) + ' was mentioned' : '✗ Not mentioned'}</div>
+        </div>
+      `).join('');
+    }
+
+    return `
+      <div class="report-section">
+        <div class="eyebrow left">03 — AI Search Visibility</div>
+        <h2 class="section-title">Showing up in <em>ChatGPT</em>, <em>Claude</em> & friends</h2>
+        <p class="section-intro">More patients are using AI assistants instead of Google. We test whether ${escapeHtml(site.name)} surfaces when those tools are asked relevant questions.</p>
+        ${body}
+      </div>`;
+  }
+
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function truncate(s, n) { return s && s.length > n ? s.slice(0, n) + '…' : s; }
+
+  function renderAll() {
+    renderSiteSelector();
+    renderReport();
+  }
+
+  // ===== Data fetching =====
+  async function fetchSpeed(site) {
+    const url = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https://${encodeURIComponent(site.domain)}&strategy=mobile&category=performance&category=accessibility&category=best-practices&category=seo`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const cats = data.lighthouseResult.categories;
+    const audits = data.lighthouseResult.audits;
+    const crux = data.loadingExperience?.metrics || {};
+
+    const cVal = (m, fmt) => crux[m]?.percentile !== undefined ? fmt(crux[m].percentile) : null;
+    const cStatus = (m) => crux[m]?.category || null;
+
+    return {
+      performance: Math.round((cats.performance?.score || 0) * 100),
+      accessibility: Math.round((cats.accessibility?.score || 0) * 100),
+      bestPractices: Math.round((cats['best-practices']?.score || 0) * 100),
+      seo: Math.round((cats.seo?.score || 0) * 100),
+      lcp: cVal('LARGEST_CONTENTFUL_PAINT_MS', v => (v/1000).toFixed(1) + 's') || audits['largest-contentful-paint']?.displayValue,
+      cls: cVal('CUMULATIVE_LAYOUT_SHIFT_SCORE', v => (v/100).toFixed(2)) || audits['cumulative-layout-shift']?.displayValue,
+      inp: cVal('INTERACTION_TO_NEXT_PAINT', v => v + 'ms'),
+      lcpStatus: cStatus('LARGEST_CONTENTFUL_PAINT_MS'),
+      clsStatus: cStatus('CUMULATIVE_LAYOUT_SHIFT_SCORE'),
+      inpStatus: cStatus('INTERACTION_TO_NEXT_PAINT'),
+      testedAt: Date.now()
+    };
+  }
+
+  async function fetchRanks(site) {
+    if (!settings.serpKey || !site.keywords?.length) return null;
+    const results = [];
+    for (const kw of site.keywords) {
+      try {
+        const url = `https://serpapi.com/search.json?q=${encodeURIComponent(kw)}&location=${encodeURIComponent(settings.serpLocation || 'United States')}&api_key=${settings.serpKey}&num=100`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const organic = data.organic_results || [];
+        let rank = null, foundUrl = null;
+        for (let j = 0; j < organic.length; j++) {
+          const link = organic[j].link || '';
+          if (link.toLowerCase().includes(site.domain.toLowerCase())) {
+            rank = organic[j].position || (j + 1);
+            foundUrl = link;
+            break;
+          }
+        }
+        results.push({ keyword: kw, rank, url: foundUrl });
+      } catch (e) {
+        results.push({ keyword: kw, rank: null, url: null });
+      }
+    }
+    return results;
+  }
+
+  async function fetchAi(site) {
+    if (!site.aiPrompts?.length) return null;
+    const results = [];
+    const brandTerms = (site.brandTerms?.length ? site.brandTerms : [site.name]).map(t => t.toLowerCase());
+
+    for (const prompt of site.aiPrompts) {
+      try {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 1000,
+            tools: [{ "type": "web_search_20250305", "name": "web_search" }],
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        const data = await response.json();
+        const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim() || '(no response)';
+        const lower = text.toLowerCase();
+        const mentioned = brandTerms.some(t => lower.includes(t)) || lower.includes(site.domain.toLowerCase());
+        results.push({ prompt, answer: text, mentioned });
+      } catch (e) {
+        results.push({ prompt, answer: 'Error fetching response.', mentioned: false });
+      }
+    }
+    return results;
+  }
+
+  async function runAll() {
+    const site = currentSite();
+    if (!site) return;
+
+    showLoading('Refreshing data', 'PageSpeed audit running...');
+    try {
+      const speed = await fetchSpeed(site);
+      site.lastSpeed = speed;
+      await persistSites();
+      renderReport();
+    } catch (e) {
+      console.error('Speed error:', e);
+      toast('Speed check failed');
+    }
+
+    if (settings.serpKey && site.keywords?.length) {
+      showLoading('Refreshing data', `Checking ${site.keywords.length} keyword ranks...`);
+      try {
+        const ranks = await fetchRanks(site);
+        if (ranks) { site.lastRanks = ranks; site.lastRanksAt = Date.now(); }
+        await persistSites();
+        renderReport();
+      } catch (e) { console.error('Ranks error:', e); }
+    }
+
+    if (site.aiPrompts?.length) {
+      showLoading('Refreshing data', `Testing ${site.aiPrompts.length} AI prompts...`);
+      try {
+        const ai = await fetchAi(site);
+        if (ai) { site.lastAi = ai; site.lastAiAt = Date.now(); }
+        await persistSites();
+        renderReport();
+      } catch (e) { console.error('AI error:', e); }
+    }
+
+    hideLoading();
+    toast('Report updated');
+  }
+
+  // ===== PNG Export =====
+  async function exportPng() {
+    const page = document.getElementById('reportPage');
+    if (!page) return alert('No report to export');
+    const site = currentSite();
+
+    showLoading('Generating screenshot', 'Rendering high-res image...');
+
+    try {
+      const canvas = await html2canvas(page, {
+        backgroundColor: getComputedStyle(page).getPropertyValue('--r-bg').trim() || '#0a1628',
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        windowWidth: page.scrollWidth,
+        windowHeight: page.scrollHeight
+      });
+
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const safeName = (site?.name || 'report').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+      link.download = `${safeName}-signal-report-${dateStr}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast('PNG downloaded');
+    } catch (e) {
+      console.error(e);
+      alert('Export failed: ' + e.message);
+    }
+
+    hideLoading();
+  }
+
+  // ===== Init =====
+  (async () => {
+    await load();
+    renderAll();
+  })();
+</script>
+
+</body>
+</html>
